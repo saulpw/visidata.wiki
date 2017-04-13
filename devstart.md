@@ -9,38 +9,42 @@ most important things
 
 ## Adding new functionality
 
-Extensions to VisiData can be added via Python code in .py files passed on the command-line.
+Extensions to VisiData can be added via Python code.  These extensions should be in files with a `.py` extension, and be passed on the command-line.  It is also possible to import the `visidata` module from a Python script to create a [custom VisiData application](vdapp).
 
-# Add a new command
+### Add a new command
 
-Commands are the primary interface for the user to control visidata.  Users or developers can add new commands using the global `command()` function within a .py file. 
+Commands are the primary interface for the user to control VisiData.  Users or developers can add new commands using the global `command()` function within a .py file. 
 
+`command()` takes three arguments: the command sequence, the exec string, and the help string.
 
-The command takes three arguemnts: the command sequence, the exec string, and the help string.
+* *command sequence*: the sequence of keys pressed to trigger the action.
 
-* command sequence: sequence of keys pressed to trigger this action. in this case it's just a capital P but it could include the [prefixes](explanation of some prefix) or be a keyname (ex `KEY_HOME`)(or both)
+* *exec string*: a string containing valid python code that will be passed to exec
 
-* command sequence: a string containing valid python code that will be passed to exec
+* *help string*: help text provided to users on the help sheet
 
-* help string: help text provided to users on the help page
-
-
-For example, visidata registers get a random sample of rows from the current sheet:
+For example, VisiData has a builtin command `shift-P` to get a random sample of rows from the current sheet:
 
 ```
 command('P', 'vd.push(copy("_sample")).rows = random.sample(rows, int(input("random population size: ")))', 'push duplicate sheet with a random sample of <N> rows')
 ```
 
+In this case the command sequence is just a regular ASCII `P`, but the command sequence could include one or more [prefixes](prefixes) and/or be a curses keyname (e.g. `KEY_HOME`).
 
-exec string: vd.push takes a sheet object and pushes it onto the sheet stack, making it the current visible sheet. when you call copy, you're calling on the current sheet. Everything is in the context of the current sheet. you can also say sheet.copy (use sheet to refer to the current sheet explicitly). In this case the copy is on the sheet, so it's basically called sheet.copy and passing a parameter. push returns the sheet so you can do .rows, which sets the rows on the sheet. we're setting it to a random sample of the existing sheet.rows. random.sample is a python function. random is already imported. if you want to use something that's already imported you need to follow [these instructions]. finally, we're calling input, which is a global function that provides a prompt and gets a string of input from the bottom line.
+This exec string is fairly straightforward but still deserves some explanation:
 
-What can I do with commands
+* The global VisiData singleton object is available as `vd` in the exec string (and `vd()` in other contexts).
+* The `VisiData.push` method takes a Sheet object and pushes it onto the sheet stack, making it the currently visible sheet.  It returns the same Sheet, so that a member (in this case, `rows`) may be conveniently set without using a temporary variable.
+* The current sheet is available as `sheet`.  However, the sheet is also passed as the locals dict to exec, so so all Sheet members and methods can be read and called without referencing `sheet` explicitly.  **Note: due to the semantics of the locals dict with exec, setting sheet members requires `sheet` to be passed explicitly.  That is, when a sheet member variable is on the LHS of an assignment, it must be referred to as `sheet.member` or the assignment will not stick.**
+* The `Sheet.copy` member function takes a string, which is appended to the sheet name to make the new sheet's name.
+* `random.sample` is a builtin Python function.  The `random` module is imported by VisiData (and thus available to all extensions automatically); other modules may be imported at the toplevel of the .py extension.
+* [`input`]() is a global function that displays a prompt and gets a string of input from the user (on the bottom line).
 
-You can do anything! but you may have to make a sheet to make more complicated commands expose their functions.
-There's an API that helps you use commands - you need to look at the reference to do it
-Visidata exposes an API for navigating within and between sheets and manipulating data and sheets. See the source code for examples.
+## What can I do with commands
 
----
+Anything is possible!  However, the exec string limits functionality to Python one-liners.  More complicated commands will require a custom sheet to implement longer Python functions.
+
+There will eventually be a VisiData API reference.  In the meantime, please see the source code for examples of how to accomplish most tasks.
 
 # Creating a new sheet
 
