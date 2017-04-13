@@ -1,17 +1,8 @@
 # Developer Quickstart Guide
 
-most important things
-- ability to add new commands
-  - show examples of new commands you can add
-- ability to add a new sheets
-- ability to add a new data source
-(Maybe each of these will have its own quick start)
-
-## Adding new functionality
-
 Extensions to VisiData can be added via Python code.  These extensions should be in files with a `.py` extension, and be passed on the command-line.  It is also possible to import the `visidata` module from a Python script to create a [custom VisiData application](vdapp).
 
-### Add a new command
+## Add a new command
 
 Commands are the primary interface for the user to control VisiData.  Users or developers can add new commands using the global `command()` function within a .py file. 
 
@@ -26,7 +17,9 @@ Commands are the primary interface for the user to control VisiData.  Users or d
 For example, VisiData has a builtin command `shift-P` to get a random sample of rows from the current sheet:
 
 ```
-command('P', 'vd.push(copy("_sample")).rows = random.sample(rows, int(input("random population size: ")))', 'push duplicate sheet with a random sample of <N> rows')
+command('P',
+   'vd.push(copy("_sample")).rows = random.sample(rows, int(input("random population size: ")))', 
+   'push duplicate sheet with a random sample of <N> rows')
 ```
 
 In this case the command sequence is just a regular ASCII `P`, but the command sequence could include one or more [prefixes](prefixes) and/or be a curses keyname (e.g. `KEY_HOME`).
