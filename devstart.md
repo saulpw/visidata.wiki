@@ -22,7 +22,7 @@ command('P',
    'push duplicate sheet with a random sample of <N> rows')
 ```
 
-In this case the command sequence is just a regular ASCII `P`, but the command sequence could include one or more [prefixes](prefixes) and/or be a curses keyname (e.g. `KEY_HOME`).
+In this case the command sequence is just a regular ASCII `P` (Shift-P), but the command sequence could include one or more [prefixes](prefixes) and/or be a curses keyname (e.g. `KEY_HOME`).
 
 This exec string is fairly straightforward but still deserves some explanation:
 
@@ -41,41 +41,129 @@ There will eventually be a VisiData API reference.  In the meantime, please see 
 
 # Creating a new sheet
 
-If you have more complicated needs, rather than using the existing sheets youcan create your own
+More advanced commands and user interfaces are implemented using custom sheets.  These sheets are created and pushed with a toplevel command, and then have a lot of flexibility to specify layout and complex functionality, including a highly-tuned workflow.
 
-All sheets inherit from Sheet. They call the constructor of Sheet to pass the name of the sheet and the sources (available as Sheet.source). They set up the columns and the commands and those should happen in the init.
+## Example
 
-There's a reload function. The reload function is what populates the rows on first load and also on reload (ctrl R).
+Here is a simple sheet that allows easy capture of rows to a predefined "journal" sheet, which can be viewed and dumped to a file on the disk with single keystrokes.
 
+```
+from visidata import *
+
+command('t', 'vd.journal.rows.append([sheet, cursorCol, cursorRow])', 'take this cell and append it to the journal')
+command('T', 'vd.push(vd.journal)', 'push the journal')
+
+option('fnJournal', 'journal.tsv', 'default journal output file')
+
+class JournalSheet(Sheet):
+    def __init__(self):
+        super().__init__('journal')
+
+        self.columns = [
+            Column('sheet', getter=lambda r: r[0].name),
+            Column('column', getter=lambda r: r[1].name),
+            Column('value', getter=lambda r: r[1].getValue(r[2])),
+        ]
+
+        self.command('^W', 'appendToJournalFile(); sheet.rows = []', 'append to existing journal and clear sheet')
+
+    def reload(self):
+        self.rows = []
+
+    def appendToJournalFile(self):
+        p = Path(options.fnJournal)
+        writeHdr = not p.exists()
+
+        with p.open_text('a') as fp:
+            if writeHdr:
+                fp.write('\t'.join('sheet', 'column', 'value'))
+            for r in self.rows:
+                fp.write('\t'.join(col.getDisplayValue(r) for col in self.columns) + '\n')
+
+vd.journal = JournalSheet()
+```
+
+Notes:
+
+* All custom sheets must inherit from Sheet.
+* The constructor passes the name of the sheet and any source sheets (which are then available as Sheet.source).
+* The constructor should also set up the columns and the sheet-specific commands.
+* The `reload()` function (invoked with `^R` (ctrl-R)) should in general reset the sheet to its starting rowset, without changing the column layout.
+
+Also note that the `t` command includes `cursorRow` in the list instead of `cursorValue`, and the `value` column calls Column.getValue().  This is the desired pattern for appending rows based on existing sheets, so that changes to the source row are automatically reflected in the subsheets.
+
+## Custom options
+
+The `option()` function allows for a user-modifiable option to be specified instead of using a hard-coded value.  The arguments are the option name, default value, and a help string.  Options are available as attributes on the `options` object.  Options should always have a usable default.  Options should not be cached as the user can change them while the program is running.
 
 ## Defining a sheet-specific command
-Use self.command w/in the init of the sheet.
 
+Use `self.command()` within the constructor.  The arguments are identical to the global `command()` function.
 
 ## Column definition
-Use self.columns = a list
-There are a number of column types you can use. The base type is Column.
 
-## Column class
-- Takes a name.
-- The only other essential component is a getter, which is a function that takes a row, and returns the value for that column.
-- Optional args
-  - pass type explicitly: int, float, date, string. Rows that are not explicitly types will be cast to string at display time.
-  - setter: allows the row to be modified by the user using the sheet.editcell method. It takes the row and the value and sets the value at that column. If there's no setter you can't edit this column.
-  - width: default width of the column, 0 for hidden
+Set `self.columns` to a list of all possible columns.  Each entry should be a `Column` object (or subclass).
 
-## Column creater classes
-Visidata provides from utility classes to make it easier to create common types of columns. The most common are:
+### Using the base Column class
 
-- ColumnAttr gets attributes from the row object
-- ColumnItem uses getitm on a mapping object
+* The first argument is the column name, which should be a valid Python identifier (i.e. only letters, numbers and underscores).  It should also be unique among column names on the sheet.  These are not hard requirements (any name is acceptable, including no name), but several features will not work unless they are valid identifiers.
+* The only other essential argument is a getter function, which takes a row and returns the value for that column.
+* Optional named arguments:
+  - `type` can be passed explicitly.  Valid values are `int`, `float`, `date`, `string`.  Columns that are not explicitly typed will be stringified just before being displayed.
+  - a `setter` function allows a row to be modified by the user using the sheet.editCell method.  The setter takes a row object and new value, and sets the value for that column.  Without a setter, the column can't be modified.
+  - `width` specifies the default width for the column; `0` means hidden.
 
+### Helpful column creators
 
------
+VisiData provides some utility classes to make it easier to create common types of columns.  The most common are:
 
-  -Push a sheet that you've designed
-  -Creating and using options
-  -Selecting
+* `ColumnAttr(attrname)` gets an attribute from the row object using `getattr` (and allows it to be set with `setattr`).  Useful when the rows are Python objects.
+* `ColumnItem(colname, itemkey)` uses `getitem`, which is useful when the rows are mapping objects.
 
-TODO:
--philosophical discussion of columns and rows in visidata
+# Adding a new data source
+
+In the JournalSheet example above, the rows are added incrementally during a user's workflow, so the `reload()` method is extremely simple (if it should even be there at all).
+
+New data sources can also be integrated into VisiData, and the primary difference is the `reload()` method.  There are several existing examples in the `visidata/addons` directory, and the general structure looks like this:
+
+```
+from visidata import *
+
+class open_xlsx(Sheet):
+    def __init__(self, path):
+        super().__init__(path.name, path)
+        self.workbook = None
+        self.command(ENTER, 'vd.push(sheet.getSheet(cursorRow))', 'push this sheet')
+
+    @async
+    def reload(self):
+        import openpyxl
+        self.columns = [Column('name')]
+        self.workbook = openpyxl.load_workbook(str(self.source), data_only=True, read_only=True)
+        self.rows = list(self.workbook.sheetnames)
+
+    def getSheet(self, sheetname):
+        worksheet = self.workbook.get_sheet_by_name(sheetname)
+        return xlsxSheet(join_sheetnames(self.source, sheetname), worksheet)
+
+class xlsxSheet(Sheet):
+    @async
+    def reload(self):
+        worksheet = self.source
+        self.columns = ArrayColumns(worksheet.max_column)
+        self.progressTotal = worksheet.max_row
+        self.rows = []
+        for row in worksheet.iter_rows():
+            self.progressMade += 1
+            self.rows.append([cell.value for cell in row])
+```
+
+New data sources are generally implemented with one or more subclasses of Sheet.  Notes:
+
+* `import`s of non-standard Python modules should be just before their first use; in the case of data sources, in the `reload()` method itself.  This is so that `vd` does not require external modules to be installed unless they are actually needed for parsing a specific data source.
+* For data sources, the source passed in the Sheet constructor is a `Path` object instead of a Sheet object.
+* Functions which can take a long time to execute may be decorated with `@async`, which spawns a managed Task in a new thread to run the function.  This is especially useful for data sources which may require loading large amounts of data.
+* Async functions should initialize Sheet.progressTotal to some reasonable measure of total work, and they should also be structured to frequently update Sheet.progressMade with the amount of work already done.  This is used for the progress meter on the right status line.
+* `reload()` should clear `Sheet.rows` before reloading, or the sheet will grow in size with every `^R`.
+
+---
