@@ -94,7 +94,12 @@ Also note that the `t` command includes `cursorRow` in the list instead of `curs
 
 ## Custom options
 
-The `option()` function allows for a user-modifiable option to be specified instead of using a hard-coded value.  The arguments are the option name, default value, and a help string.  Options are available as attributes on the `options` object.  Options should always have a usable default.  Options should not be cached as the user can change them while the program is running.
+The `option()` function allows for a user-modifiable option to be specified instead of using a hard-coded value.  
+
+* The arguments are the option name, default value, and a help string.  
+* Options are available as attributes on the `options` object.
+* Options should always have a usable default.
+* Options should not be cached as the user can change them while the program is running.
 
 ## Defining a sheet-specific command
 
@@ -109,8 +114,8 @@ Set `self.columns` to a list of all possible columns.  Each entry should be a `C
 * The first argument is the column name, which should be a valid Python identifier (i.e. only letters, numbers and underscores).  It should also be unique among column names on the sheet.  These are not hard requirements (any name is acceptable, including no name), but several features will not work unless they are valid identifiers.
 * The only other essential argument is a getter function, which takes a row and returns the value for that column.
 * Optional named arguments:
-  - `type` can be passed explicitly.  Valid values are `int`, `float`, `date`, `string`.  Columns that are not explicitly typed will be stringified just before being displayed.
-  - a `setter` function allows a row to be modified by the user using the sheet.editCell method.  The setter takes a row object and new value, and sets the value for that column.  Without a setter, the column can't be modified.
+  - `type` can be passed explicitly.  Valid values are `int`, `float`, `date`, `str`.  Columns that are not explicitly typed will be stringified just before being displayed.
+  - a `setter` function allows a row to be modified by the user using the `Sheet.editCell` method.  The setter takes a row object and new value, and sets the value for that column.  Without a setter, the column can't be modified.
   - `width` specifies the default width for the column; `0` means hidden.
 
 ### Helpful column creators
@@ -160,7 +165,7 @@ class xlsxSheet(Sheet):
 
 New data sources are generally implemented with one or more subclasses of Sheet.  Notes:
 
-* `import`s of non-standard Python modules should be just before their first use; in the case of data sources, in the `reload()` method itself.  This is so that `vd` does not require external modules to be installed unless they are actually needed for parsing a specific data source.
+* `import` of non-standard Python modules should be just before their first use; in the case of data sources, in the `reload()` method itself.  This is so that `vd` does not require external modules to be installed unless they are actually needed for parsing a specific data source.
 * For data sources, the source passed in the Sheet constructor is a `Path` object instead of a Sheet object.
 * Functions which can take a long time to execute may be decorated with `@async`, which spawns a managed Task in a new thread to run the function.  This is especially useful for data sources which may require loading large amounts of data.
 * Async functions should initialize Sheet.progressTotal to some reasonable measure of total work, and they should also be structured to frequently update Sheet.progressMade with the amount of work already done.  This is used for the progress meter on the right status line.
