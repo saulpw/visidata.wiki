@@ -6,7 +6,7 @@ VisiData is like a powerful spreadsheet from an alternate textpunk reality, in w
 * The main unit of functionality is the *sheet*.
 * Sheets are divided into *rows* and *columns*.
 * Each sheet has a homogenous list of rows, which can be any kind of Python object.
-* Individual cells do not contain arbitrary values, but are extacted by the column from the particular Python object for that row.
+* Individual cells do not contain arbitrary values, but are extracted by the column from the particular Python object for that row.
 
 # Extending VisiData
 
@@ -57,7 +57,7 @@ Developers can specify more advanced user interfaces are implemented using custo
 
 ### Example
 
-Here is a simple sheet that allows easy capture of rows to a predefined "journal" sheet, which can be viewed and dumped to a file on the disk with single keystrokes.
+Here is a simple sheet which makes a `t` command to 'take' the current cell from any sheet and append it to a predefined "journal" sheet.  This sheet can be viewed with `Shift-T` and then dumped to a .tsv file with `Ctrl-W`.
 
 ```
 from visidata import *
@@ -98,13 +98,13 @@ Note that the `t` command includes `cursorRow` in the list instead of `cursorVal
 
 ## Sheet initialization
 
-* All custom sheets must inherit from Sheet.
-* The constructor passes the name of the sheet and any source sheets (which are then available as Sheet.source).
+* All custom sheets must inherit from `Sheet`.
+* The constructor passes the name of the sheet and any source sheets (which are available later as `Sheet.source`).
 * The constructor should also set up the columns and the sheet-specific commands.
 
 ## Custom options
 
-The `option()` function allows for a user-modifiable option to be specified instead of using a hard-coded value.  
+The `option()` global function allows a user-modifiable option to be specified instead of using a hard-coded value.
 
 * The arguments are the option name, a default value, and a help string.
 * Options are available as attributes on the `options` object.
