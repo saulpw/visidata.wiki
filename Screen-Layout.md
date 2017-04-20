@@ -1,4 +1,3 @@
-# For users
 
 ![screenshot](visidata-interface.png)
 
@@ -15,7 +14,7 @@
 * K. Number of rows in sheet (lower right)
 
 
-# For developers
+## For developers
 
 ![screenshot](visidata-interface.png)
 
