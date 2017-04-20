@@ -6,5 +6,5 @@ Welcome to the VisiData wiki!
 
 # Developer Guides
 
-* [Developer Quickstart guide](devstart)
+* [Developer Quickstart guide](Developer-Quickstart-Guide)
 * [Screen layout](layout)
