@@ -1,31 +1,32 @@
-# VisiData Screen Layout
-
-## For users
+# For users
 
 ![screenshot](visidata-interface.png)
 
-Here you can see:
-
-* A. Column headers in the header row (bolded)
-* B. Key columns (highlighted in yellow)
-* C. *additional column indicators*, little '<' and '>' in blue in the header row, indicate more columns offscreen
-* D. Column cursor (bolded column with inverse color header)
-* E. The ellipsis indicates an incomplete cell
-* F. The row cursor (inverse color line covering an entire row)
-* G. Selected rows are indicated in green
-* H. The name of the current (visible) sheet is in the lower left.
-* I. The current cell is the intersection of the current row and the current column.
-* J. Last keystrokes pressed
-* K. Number of rows in the sheet
+* A. Column names in header row (bold)
+* B. Key columns (highlighted yellow)
+* C. '<'/'>' in header row indicate offscreen columns (dark blue)
+* D. Current column (bold with inverse header)
+* E. Overflowing cells truncated with ellipsis (`…`)
+* F. Row cursor (inverse row)
+* G. Selected rows (green)
+* H. Sheet name and status line (lower left)
+* I. Current cell at intersection of current row and current column
+* J. Previously pressed keystrokes (lower right)
+* K. Number of rows in sheet (lower right)
 
 
-## For developers
+# For developers
 
-![Column layout diagram](column-layout.png)
-
-* the `leftVisibleColIndex`
-* `rightVisibleColIndex`
-* `cursorCol`
-* `keyCols`
-* a slice of the onscreen `visibleCols`
+* A. `Column.name` (`c_Header`)
+* B. `keyCols == columns[:nKeys]` (`c_KeyCols`)
+* C. if `leftVisibleColIndex > nKeys or rightVisibleColIndex < nVisibleCols-1`, more non-hidden columns offscreen (`ch_LeftMore`/`ch_RightMore`)
+  * onscreen columns: `visibleCols[leftVisibleColIndex:rightVisibleColIndex+1]`
+* D. `cursorCol == visibleCols[cursorVisibleColIndex]` (`c_CurCol`)
+* E. (`ch_Ellipsis`)
+* F. `cursorRow` (`c_CurRow`)
+* G. `selectedRows` (`c_SelectedRow`)
+* H. `name` and previous status (`c_StatusLine`)
+* I. `cursorValue`
+* J. `VisiData.keystrokes`
+* K. `nRows`
 
