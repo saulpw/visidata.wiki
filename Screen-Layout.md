@@ -17,6 +17,8 @@
 
 # For developers
 
+![screenshot](visidata-interface.png)
+
 * A. `Column.name` (`c_Header`)
 * B. `keyCols == columns[:nKeys]` (`c_KeyCols`)
 * C. if `leftVisibleColIndex > nKeys or rightVisibleColIndex < nVisibleCols-1`, more non-hidden columns offscreen (`ch_LeftMore`/`ch_RightMore`)
