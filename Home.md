@@ -2,9 +2,9 @@ Welcome to the VisiData wiki!
 
 # User Guides
 
-* [Install and quickstart guide](install)
+* [[Installation and Quickstart Guide]]
 
 # Developer Guides
 
-* [Developer Quickstart guide](Developer-Quickstart-Guide)
-* [Screen layout](layout)
+* [[Developer Quickstart guide]]
+* [[Screen layout]]
