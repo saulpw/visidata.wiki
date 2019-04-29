@@ -21,7 +21,7 @@
 # visidata sources remaining to review
 
 |pathname                         |lines               |
-|---------------------------------+--------------------|
+|---------------------------------|--------------------|
 |visidata/vdtui/\_\_init\_\_\.py  |1124                |
 |visidata/vdtui/\_sheet\.py       |720                 |
 |visidata/vdtui/column\.py        |396                 |
@@ -77,7 +77,7 @@
 ## loaders
 
 |pathname                         |lines               |
-|---------------------------------+--------------------|
+|---------------------------------|--------------------|
 |visidata/loaders/pcap\.py        |411                 |
 |visidata/loaders/tsv\.py         |171                 |
 |visidata/loaders/sqlite\.py      |145                 |
@@ -107,4 +107,4 @@
 
 ## finished
 |pathname                         |lines               |
-|---------------------------------+--------------------|
+|---------------------------------|--------------------|
