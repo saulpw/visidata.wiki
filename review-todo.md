@@ -1,22 +1,31 @@
 # for each module, consider
 
-- ideal place in the source
-- unit test or system test ideas
-- quirks it has
-- are all commands in commands.tsv?
+1. ideal place in the source
+2. unit test or system test ideas
+3. quirks it has
+4. for each command:
+    - is in commands.tsv?
+    - if global, should be on a specific sheet?
     - where does it belong in the manpage?
     - are the features documented in the user documentation?
-- list all API functions?
+5. list all API functions?
   - note which ones have/need docstrings
-
-- note down thoughts from each line as they come up
+6. note down thoughts from each line as they come up
   - things saul remembers about why specific details
   - put in appropriate place in toc
-- unclear things (probably do not comment now)
-- names that could/should be changed (do not change now)
-- part of which larger recipes?
+7. unclear things (probably do not comment now)
+8. names that could/should be changed (do not change now)
+9. part of which larger recipes?
+10. move things to deprecated.py
 
-- move things to deprecated.py
+# open questions
+- should we separate keybindings from command definitions by longname?
+  - pros: makes more skinnable; helpstr already moved
+  - cons: grep less useful, maybe
+  - depending on answer to question, we decide where to move contents of vimkeys.py
+
+# notes on api
+- deprecate replayableOptions -> option(replay=True)
 
 # visidata sources remaining to review
 
@@ -70,9 +79,7 @@
 |visidata/transpose\.py           |24                  |
 |visidata/search\.py              |18                  |
 |visidata/errors\.py              |11                  |
-|visidata/dev\.py                 |17                  |
 |visidata/motd\.py                |18                  |
-|visidata/vimkeys\.py             |14                  |
 
 ## loaders
 
@@ -108,3 +115,5 @@
 ## finished
 |pathname                         |lines               |
 |---------------------------------|--------------------|
+|visidata/vimkeys\.py             |14                  |
+|visidata/dev\.py                 |17                  |

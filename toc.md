@@ -3,6 +3,13 @@
 
 ## Design
 
+- culture this has grown out of
+    - textpunk connection
+    - vim
+        - keybindings in vimkeys.py
+    - nethack
+    - VisiCalc
+
 - mnemonics
 
 ## Development
@@ -83,6 +90,10 @@
 - join
 - pandas adapter
 - motd
+
+### themes/skins
+- what would an emacs skin look like?
+
 
 # usage concepts
   - cursor, movement "go-"
