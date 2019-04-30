@@ -33,8 +33,11 @@
 
 ### commands
 - longnames, keybindings, helpstr, commands.tsv
+- execstr
+  - compact; you can factor out most things from an execstr into a function, but you should pass in the cursor as argument(s) to the function if necessary.  (i.e. don't use cursorRow etc in a function called by a command).  the cmdlog uses this to know whether to record the current column or row.
 - status, warning, ExpectedException
 - errors
+  - fail vs error: fail is for user 'mistakes'.  not a problem, just didn't work.  error is for internal or system errors?
 - undo
 
 ### options, visidatarc
@@ -48,6 +51,8 @@
 - cmdlog, replay
 
 ## sheets
+BaseSheet -> Sheet -> SpecializedSheet
+- Sheet should probably have been Table but it is too late now.  also there is something more truthy about these tabular "sheets".
 - rows
     - as references
     - dup-sheet
@@ -93,6 +98,10 @@
 
 ### themes/skins
 - what would an emacs skin look like?
+
+### plugin-helpers
+- urlcache, to get data and cache it in .visidata, only refetching it every n days, and return a Path
+- 
 
 
 # usage concepts
