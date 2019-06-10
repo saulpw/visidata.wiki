@@ -23,6 +23,8 @@
   - pros: makes more skinnable; helpstr already moved
   - cons: grep less useful, maybe
   - depending on answer to question, we decide where to move contents of vimkeys.py
+- rowtype and newRow -> do a survey on them and fix them
+    - usage of them is 1/2 and 1/2 (this is coming home to roost because of deferredAdd)
 
 # notes on api
 - deprecate replayableOptions -> option(replay=True)
