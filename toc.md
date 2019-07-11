@@ -1,127 +1,211 @@
-Part 0: Getting Started
-i. Lil demo
-ii. Install
-iii. jsvine's tutorial
-iv. manpage/keyboards
+# User Manual
 
-# The Design of VisiData: Foundations 
+# Introduction
 
+## Basic Concept
+## Installation
+## Tutorial (jsvine link or inline?)
 
-Part 2: Architecture Overview (/design/overview)
+# The Design of VisiData: Foundations
 
-Part 3: Design Goals (/design/goals)
-i. Culture this has grown out of
+## Design
+
+### Culture this has grown out of
     - textpunk connection
     - vim
     - nethack
     - VisiCalc
-ii. Design goals
+
+### Design goals
     - lightweight, portable
     - universal interface
     - for hackers and data engineers
     - easy workflow customization, experimentation, and prototyping
-iii. Bold choices
+
+### Bold choices
     - terminal interface
     - horizontal style (commands are one-liners; greppable)
     - minimal code for maximal power
     - Python
-iv. The Core Principle: Columns are Functions of Rows
+
+## Architecture
+
+### The Core Principle: Columns are Functions of Rows
     - Rows are opaque objects, uniquely referencing their row, containing the data in the row,  at least an index into ome other data structure.
     - Columns are functions, which know how to extract (or set) a value, given the sheet and the row..
     - Therefore, rows can be loaded in whatever format is most convenient or efficient.
         and Columns are extremely lightweight and composable.
 
-Part 4: Sheets (/design/sheets)
-i. Sources
-ii. Cursor
-iii. Columns
+### [dev] Extensible
+- VisiData, Sheet, Column inherit from Extensible to spread out over functional modules
+- Extensible API (@Sheet.api, etc)
+
+### Sources
+- [dev] Path wrapper
+    - UrlPath
+    - PathFd
+
+### Sheets
+### Rows
+    - references to any Python object
+    - dup-sheet
+    - dive-row
+
+### Columns
+    - Compute Engine
+
+### Cursor
+    - both row and column
     - getters/setters
     - types
     - getting values for savers
     - aggregators
     - nulls
-iv. Compute
-    - freezing/caching
 
-VisiData, Sheet, Column inherit from Extensible to spread out over functional modules
-BaseSheet -> Sheet -> SpecializedSheet
-- Sheet should probably have been Table but it is too late now. also there is something more truthy about these tabular "sheets".
-- rows
-    - as references
-    - dup-sheet
-    - dive-row
+### Commands
 
-- deferredSheet
-
-## metasheets
+### metasheets
+    - natural consequence
+    - brings it all together
+      - universal interface
+      - [useful to know even if not dev] ColumnsSheet: sheet.rows = sheet.source.columns
     - sheets
     - columns
     - options
-    - visidata
 
+# Details
 
-Part 5: Display and Computation Engine (/design/engine)
-- compute/formatting/drawing/coloring engine
-- Sheet, Column objects
-    - example usage
-- function hierarchy: calcValue -> getValue (possibly memoized) -> getTypedValue -> getCell -> getDisplayValue
-- DisplayWrapper
-    - note
+## VisiData singleton
+
+## Display and Computation Engine
+
+### Screen Layout
+
+#### [dev] BaseSheet.draw()
+
+#### [dev] Sheet.draw()
+- computation, caching
+  - [dev] core Sheet value computation path in Sheet.draw
+    - Column.getDisplayValue ->
+    - Column.getCell ->
+    - Column.getTypedValue ->
+    - Column.getValue (possibly memoized) ->
+    - Column.calcValue ->
+    - Column.getter
+
 - formatting
-- types
-- colorizers
+- DisplayWrapper
 
--- v2.0 will have a better and more generic display mechanism
-    - 'draw' into DisplayWrapper, with semantic coloring (per character)
-        - same recursive lookup for colors as with commands
-        - and model colors after options (colors.write, colors[options.color_selected])
-    - allow these to be passed through a pipeline (so regexSearch could highlight for example)
-    - drop the precedence; cell overrides row overrides col overrides hdr
-        - attributes (bold, underline, reverse) always used for header/column/row and not configurable
-    - give all this power to the column
+#### [dev] Colorizers
+   - adding your own Colorizers
 
-Part 6: Commands (/design/commands)
-i. Python Integration
-    - Command(keystroke, longname, execstr)
-    - longnames, keybindings, helpstr, commands.tsv
-    - globalCommand overrideable by sheet command
-    - recursive lookup, to enable aliases
-    - keystroke names from curses
-    - execstr
-        - compact; you can factor out most things from an execstr into a function, but you should pass in the cursor as argument(s) to the function if necessary. (i.e. don't use cursorRow etc in a function called by a command). the cmdlog uses this to know whether to record the current column or row.
-        - scope, conventions
-        - the global namespace (addGlobals(globals()), getGlobals())
-    - undo
-    - API
-        - Sheet membes/properties
-        - vd
-iii. Status, warning, ExpectedException
+### Types
+- [dev] properties of Types
 
-Part 6: Exceptions
-i. EscapeException
+## Settings
+
+- settings context
+   - hierarchy: manual override, command-line override, Sheet instance, Sheet class, Sheet parents, global
+
+
+### Options
+
+#### [dev] OptionsObject
+
+#### OptionsSheet
+
+#### .visidatarc and .visidata/
+
+## Commands
+
+- command concepts
+    - add
+    - delete
+    - copy
+    - dive
+    - open
+    - save
+    - reload
+    - visibility
+    - cursor movement
+
+
+### longnames and keybindings
+
+- sheet, stack, jump, selected, go
+    - active sheet determines options context
+- prefix: g z ESC ALT
+
+
+### [dev] Command(keystroke, longname, execstr)
+
+### helpstr and commands.tsv
+
+#### CommandHelpSheet
+
+### execstr
+#### rules
+- extensions use cursor\* only in execstr
+
+#### the visidata.globals() sandbox
+
+### undo
+
+## CommandLog and Replay
+
+- conversion is null replay
+- parameterization
+
+## Status
+- left status
+- right status
+- status history
+- status(), warning()
+
+## Errors and Exceptions
+- ^E previous [global] error traceback (g^E all prev error tracebacks; z^E for this cell caught during calcValue/typeConversion/formatValue)
+
+### [dev] EscapeException
     - all try blocks with a catch-all except: clauses must also have a separate except
-    EscapeException: clauses that re-raises, so that user can early-out slow operations
-ii. error()
+    - EscapeException: clauses that re-raises, so that user can early-out slow operations
+### [dev] error()
     - fail vs error: fail is for user 'mistakes'. not a problem, just didn't work. error is for internal or system errors?
-iii. exceptionCaught()
-iv. ^E previous [global] error traceback (g^E all prev error tracebacks; z^E for this cell caught during calcValue/typeConversion/formatValue)
+### [dev] ExpectedException
+### [dev] exceptionCaught()
 
-Part 7: Command Log (/design/commandlog)
-- batch mode, cmdlog, replay
+## Loaders
+- [dev] reload()
+### Savers
 
-Part 8: Loaders (/design/loaders)
-- savers
+### openSource
+#### piping through stdin/stdout
 
-Part 10: Status (/design/status)
-- rstatus(curSheet)
-- status can be objects
-- status history sheet
-    - view objects with (global) ^Y
+### Interesting Loaders
+#### pandas adapter
 
-Part 11: Row selection (/design/selected)
-- Sheet.selectedRows and Sheet.isSelected(row)
-- discussion of interface design: |\, desire for match by python expr (show workaround)
-- implementation:
+## @asyncthread
+- [dev] Progress contextmgr, .addProgress()
+- [dev] sync(expectedThreads)
+- ThreadsSheet
+- (bisee VisiData for async exceptions, ^C, ^T)
+
+## Input
+
+### Builtin readline-like editor
+### [dev] confirm()
+### commandlog Input column
+
+## Features of all Sheets
+
+### search in column(s)
+### sort by column(s)
+### select rows
+
+- [dev] Sheet.selectedRows and Sheet.isSelected(row)
+- select by regex
+- select by python expr
+
+- [dev] rowid()
     - rows are not hashable and can't be looked up easily by content without linear (and expensive) search.
     - But id(obj) is a hashable integer which is guaranteed to be unique and constant for this object during its lifetime.
     - We store id(row) as the keys in a dict pointing to the row itself (is this convenience used?)
@@ -129,42 +213,45 @@ Part 11: Row selection (/design/selected)
     - Sheet.selectedRows has to be computed bc `_selectedRows.values()`are not sorted in sheet order. This is O(n).
     - select/unselet/toggle all are now O(n log n), whereas they could have been O(n) if selection were in e.g. a parallel array, or an attribute on the row.
 
-Part X: @asyncthread (/design/async)
-- Progress contextmgr, .addProgress()
-- sync(expectedThreads)
-- (see VisiData for async exceptions, ^C, ^T)
+#### fill-nulls
 
-Part X: Colorizers (/design/color)
+### Derived Columns
 
-Part X: Options (/design/options)
-- OptionsObject
-- OptionsSheet
-- settings context
+#### split/parse
 
-Part X: Builtin line editor (/design/editor)
-- editText
-    - hook: preedit() -> returns values
-    - hook: postedit(value) -> sets value gotten from edit (but not if display=False
+## Modules
+### clipboard
+### motd
+### [dev] urlcache, to get data and cache it in .visidata, only refetching it every n days, and returning a Path
 
-Part X: Other internal modules
-- search
-- fill
-- regex 
-- sort
-- clipboard
-- join
-- pandas adapter
-- motd
-    - urlcache, to get data and cache it in .visidata, only refetching it every n days, and returning a Path
+### Canvas
+
+## Derived Sheets
+
+### Grouping
+#### Frequency Table
+#### Pivot Table
+#### Aggregators
+### Join
+### Melt
+### Describe
+
+### Graph (Scatterplot)
+
+## Extending and Customizing
+
+### How to make a VisiData theme/skin
+### [dev] [How to make a sheet](/howto/sheet)
+
+### Plugins
+### Examples
+#### Loader
+#### Saver
+#### Command
 
 
-Part X: API Reference (/design/api)
-  - confirm(), input() -> (should be) vd.input()
-  - error()  function wrapper for raise Exception()
-  - status() -> vd.status()
-  - run() -> vd.run()
-
-  - VisiData
+# API Reference
+## VisiData (vd)
     - vd.push, vd.replace, vd.remove sheets
     - vd.windowWidth, vd.windowHeight
     - vd.searchRegex(sheet, moveCursor=, reverse=)
@@ -179,7 +266,8 @@ Part X: API Reference (/design/api)
     - .keystrokes, .prefixWaiting
     - exceptionCaught, .lastErrors
     - .sheets
-  - Sheet
+
+## Sheet
     - .rows, .columns, .commands, .colorizers
     - __init__(name, *sources, **attrs)
     - nKeys
@@ -250,7 +338,10 @@ Part X: API Reference (/design/api)
         - calcColLayout (internal)
         - drawColHeader (internal)
     - editCell
-  - Column
+
+### TextSheet
+
+## Column
     - __init__
     - copy/deepcopy
     - name vs id
@@ -259,84 +350,33 @@ Part X: API Reference (/design/api)
     - getValueRows
     - getValues
     - calcValue
-    - gTV
-    - gV
-    - gC
-    - gDV
+    - getTypedValue
+    - getValue
+    - getCell
+    - getDisplayValue
+    - putValue
     - setValue
     - setValues
     - setValuesFromExpr
     - getMaxWidth
     - toggleWidth
-  - ColumnAttr
-  - ColumnItem
-  - SubrowColumn
-  - ColumnEnum
-  - ColumnExpr
-    - LazyMap
-    - LazyMapRow
+### ColumnAttr
+### ColumnItem
+### SubrowColumn
+### ColumnEnum
+### ColumnExpr
+#### LazyMap
+#### LazyMapRow
 
-  - Path
-    - UrlPath
-    - PathFd
-    -
-  - internal
-    - clipstr
-    - EnableCursor
-    - SuspendCurses
+## other globals
+  - status()
+  - run()
 
-
-
-. Specialized Sheets
-- TextSheet
-- ColumnsSheet
-- SheetsSheet
-- OptionsSheet
-- CommandHelpSheet
+### [dev] curses helpers
+- [dev] clipstr
+- [dev] EnableCursor
+- [dev] SuspendCurses
 
 
-
-
-## The Design of VisiData, Part 2: Derived Sheets {#TOC}
-
-1. [Frequency Table and Pivot]()
-    - grouping
-2. Melt
-3. [Aggregators](/design/aggregators)
-4. [Describe]()
-5. [Graph]()
-    - canvas
-6. [Map](/design/)
-    - canvas
-
-<!-- end of list -->
-
-## The Design of VisiData, Part 3: Custom Applications {#TOC}
-
-1. [How to make a sheet](/howto/sheet)
-2. How to make a VisiData theme/skin
-
-## Usage applications
-- cursor movement "go-"
-- sheet, stack, jump, active sheet determines options context
-- prefix: g z ESC ALT
-
-- command concepts
-    - add
-    - delete
-    - copy
-    - dive
-    - open
-    - save
-    - reload
-    - visibility
-
-
-
-
-### misc that did not fit anywhere (yet)
-visidatarc
-piping, converting
-plugins
-central object:vd VisiData singleton
-
+# Man page
+# Keyboard layouts
