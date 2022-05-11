@@ -12,5 +12,11 @@ Below is a screen shot opening a geopackage file containing one single table, na
 
 Any table starting with `gpkg`, `rtree*`, `rtree*`, `trigger*` and the table `sqlite_sequence` do NOT contain the tabular data you're looking for, and should be ignored (unless you have a curious mind and want to poke around). In that case, the table `geopackage_contents` may be a good place to start poking. 
 
+Here's a screenshot of actual tabular data. The first two columns, `fid#` and `geom`, are the geopackage primary key and geometry, which is all binary and therefore just look like noise in visidata. The actual tabular data - i.e. the properties of all the geographic features - are readable. 
 
+![image](https://user-images.githubusercontent.com/4352037/167817953-fd3a1528-284b-4b97-943d-bc82a97c9d42.png)
+
+# Writing data - probably not 
+
+A careful editing of existing rows should work just fine, as long as you don't touch the 
 
