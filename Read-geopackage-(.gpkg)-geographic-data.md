@@ -16,7 +16,7 @@ Here's a screenshot of actual tabular data. The first two columns, `fid#` and `g
 
 ![image](https://user-images.githubusercontent.com/4352037/167817953-fd3a1528-284b-4b97-943d-bc82a97c9d42.png)
 
-# Writing data - probably not 
+# Writing data - you probably shouldn't 
 
-A careful editing of existing rows should work just fine, as long as you don't touch the 
+A careful editing of existing rows and columsn should work just fine, as long as you don't touch the primary key (fid) or geometry (geom) columns. Inserting new rows would require a solid understanding of how to encode geometry as [well known binary](https://en.wikipedia.org/wiki/Well-known_text_representation_of_geometry#Well-known_binary), and avoiding all the pit falls (correct geometry type, correct coordinate system and so on). We highly recomend to us another tool such as [QGIS](https://qgis.org/fi/site/) for editing geopackage files. 
 
