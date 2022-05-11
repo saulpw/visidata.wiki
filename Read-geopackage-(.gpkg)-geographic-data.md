@@ -18,5 +18,7 @@ Here's a screenshot of actual tabular data. The first two columns, `fid#` and `g
 
 # Writing data - you probably shouldn't 
 
-A careful editing of existing rows and columsn should work just fine, as long as you don't touch the primary key (fid) or geometry (geom) columns. Inserting new rows would require a solid understanding of how to encode geometry as [well known binary](https://en.wikipedia.org/wiki/Well-known_text_representation_of_geometry#Well-known_binary), and avoiding all the pit falls (correct geometry type, correct coordinate system and so on). We highly recomend to us another tool such as [QGIS](https://qgis.org/fi/site/) for editing geopackage files. 
+We highly recomend to us another tool such as [QGIS](https://qgis.org/fi/site/) for editing geopackage files. 
+
+The bold and the brave may attempt a careful editing of existing rows and columns, which in theory should work just fine as long as you don't touch the primary key (fid) or geometry (geom) columns. Changing geometry or inserting new rows would require a solid understanding of how to encode geometry as [well known binary](https://en.wikipedia.org/wiki/Well-known_text_representation_of_geometry#Well-known_binary), and avoiding all the pit falls (correct geometry type, correct coordinate system and so on). You will also need to read the [geopackage documentation](http://www.geopackage.org/) for details on how to update those other tables with indexes and such, which again will require some understanding about [r-tree geographical indexing](https://en.wikipedia.org/wiki/R-tree). 
 
